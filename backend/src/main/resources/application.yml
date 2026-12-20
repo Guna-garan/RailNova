@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: railnova
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/railnova}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  jackson:
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      enabled: false
+server:
+  port: 8080
+  forward-headers-strategy: native
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-swallow-size: 1MB
+    max-http-form-post-size: 64KB
+  error:
+    include-stacktrace: never
+    include-message: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+railnova:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-ttl-minutes: 15
+    refresh-ttl-days: 14
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
+  cookie:
+    secure: ${COOKIE_SECURE:true}
+  auth:
+    max-failed-attempts: 5
+    lock-minutes: 15
+    rate-limit-per-minute: 20
+  payment:
+    # Used to sign and check payment callbacks. Falls back to JWT_SECRET so no new setting is needed for the sandbox.
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:${railnova.jwt.secret}}
+    # The built-in sandbox gateway. Must be false anywhere real money is involved.
+    sandbox-enabled: ${PAYMENT_SANDBOX_ENABLED:true}
+  tracking:
+    # official (default) prefers positions pushed to POST /api/v1/tracking/ingest
+    # and falls back to the labelled timetable projection when no fresh position
+    # exists for a run. Set to "simulated" to always project from the timetable.
+    provider: ${TRACKING_PROVIDER:official}
+    # When set, authorised feeds can push positions with the X-Tracking-Key header.
+    # Leave blank to keep ingestion disabled.
+    ingest-key: ${TRACKING_INGEST_KEY:}
+  admin:
+    # Optional. When both are set, an administrator account is created at start-up if it does not exist.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  mail:
+    from: ${MAIL_FROM:RailNova <no-reply@railnova.local>}
+    enabled: ${MAIL_ENABLED:true}
+  app:
+    # Used in links inside emails.
+    base-url: ${APP_BASE_URL:http://localhost:8081}
