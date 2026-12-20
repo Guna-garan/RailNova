@@ -41,7 +41,7 @@ Open http://localhost:8081. Details, settings and production notes are in `docs/
 
 - The home hero uses a procedural Three.js train loaded only when WebGL is available, with a static CSS train as the fallback; it is decorative and the same information is in the visible copy and live board. Headings reveal line by line on scroll via `IntersectionObserver`. Body copy does the same through `TextReveal`, which measures the rendered width, splits paragraphs into their real visual lines and re-splits after resize or font load, so the animation never changes where lines break. Both fall back to visible text when `IntersectionObserver` is unavailable or motion is reduced.
 - The animated CTA button is adapted from Uiverse.io by nathAd17 (MIT); the credit is kept at the top of `frontend/src/components/UiverseButton.tsx`.
-- The 2D tracking map uses MapLibre without a street tile provider. Its worker is a hashed `.mjs` asset imported with `?url` and registered with `setWorkerUrl`; production nginx serves `.mjs` as JavaScript and CSP allows same-origin workers.
+- The 2D tracking map uses MapLibre with OpenFreeMap vector street tiles (free, no API key, commercial use allowed, attribution shown) in light and dark styles, Esri World Imagery for Satellite and an offline Minimal view. OpenStreetMap's own tile server is not used because it blocks general app usage. The MapLibre worker is a hashed `.mjs` asset imported with `?url` and registered with `setWorkerUrl`; production nginx serves `.mjs` as JavaScript and CSP allows the worker and those tile origins.
 
 ## Documents
 
@@ -69,7 +69,7 @@ cd backend && mvn test         # 49 tests, not yet run by the author; the 34 int
 ## Honest status
 
 Verified by running: the frontend type-check, production build and all 110 frontend tests (17 files), a clean backend Docker build and boot, Flyway migrations V1–V8 against PostgreSQL, `/actuator/health`, seat search for seeded runs, the public live board, and keyed telemetry ingest followed by official-mode tracking reads.
-Also checked manually in Chromium against the Docker stack on 15 December 2026: the light-default home page and dark theme switch, the 3D hero train canvas, heading and body-copy reveals in both themes (including immediate visibility with reduced motion), popular journey links after 18:00 IST resolving to tomorrow, empty-search recovery from 15 to 16 December showing RN003, and the 2D map and 3D tracking view with WebGL (the map worker loaded after the nginx `.mjs` MIME fix; no CSP or worker errors).
+Also checked manually in Chromium against the Docker stack on 15 December 2026: the light-default home page and dark theme switch, the 3D hero train canvas, heading and body-copy reveals in both themes (including immediate visibility with reduced motion), popular journey links after 18:00 IST resolving to tomorrow, empty-search recovery from 15 to 16 December showing RN003, and the 2D map and 3D tracking view with WebGL (the map worker loaded after the nginx `.mjs` MIME fix; no CSP or worker errors). Re-checked the 2D map on 20 December 2026: OpenFreeMap street tiles, light/dark styles, Esri satellite and Minimal all rendered; no blocked OSM tile requests or console errors.
 Not yet run: the backend integration tests, load tests, manual accessibility testing with real assistive technology, automated Playwright end-to-end runs, and cross-browser checks.
 See `docs/TESTING.md`.
 

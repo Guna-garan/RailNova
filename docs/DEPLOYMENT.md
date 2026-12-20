@@ -43,7 +43,7 @@ cd frontend && npm install && npm run dev  # http://localhost:5173, proxies /api
 
 ## Frontend hosting notes
 
-- Keep the supplied `frontend/nginx.conf`: its strict CSP has no `unsafe-inline`; the saved theme is applied before paint by the external `/theme-init.js`. It also includes `worker-src 'self' blob:` for the MapLibre worker and serves `.mjs` files with `application/javascript` (without that MIME type, module workers are rejected).
+- Keep the supplied `frontend/nginx.conf`: its strict CSP has no `unsafe-inline`; the saved theme is applied before paint by the external `/theme-init.js`. It also includes `worker-src 'self' blob:` for the MapLibre worker, serves `.mjs` files with `application/javascript` (without that MIME type, module workers are rejected), and allows map tile/glyph origins `tiles.openfreemap.org` and `server.arcgisonline.com` in `img-src`/`connect-src`.
 - `RouteMap` adds a `?v=` revision to the worker URL so a response cached by an older service worker with the wrong MIME type is bypassed. If you change worker serving or caching rules, bump that revision or the service worker cache name.
 - Vite emits hashed asset names: cache `/assets/` and `.mjs` files for a year with immutable caching, but keep `/sw.js` and the manifest uncached as in the supplied config.
 

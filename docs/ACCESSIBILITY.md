@@ -36,7 +36,7 @@ axe-core scans with no violations (colour contrast is excluded because the test 
 | Lighthouse accessibility audit | Not done |
 | Review of Tamil and Hindi text by fluent speakers and railway-terminology check | Not done: the wording is a first draft |
 | Spoken Tamil and Hindi quality on real devices | Not done: depends on the voices installed |
-| The 2D map and 3D tracking view with real WebGL | Checked manually in Chromium on 15 Dec 2026: both render, and "Show the whole route" re-fits the map with no CSP or worker errors. Map keyboard handlers are unit-tested, but a full keyboard-only journey and screen-reader checks with the map are still not done |
+| The 2D map and 3D tracking view with real WebGL | Checked manually in Chromium on 15 Dec 2026 and 20 Dec 2026: both render, OpenFreeMap street tiles work in light and dark themes, Esri satellite and Minimal views work, "Show the whole route" re-fits the map, and there are no CSP or worker errors. Map keyboard handlers are unit-tested, but a full keyboard-only journey and screen-reader checks with the map are still not done |
 
 ## Manual test protocol
 

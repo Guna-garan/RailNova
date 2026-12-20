@@ -4,7 +4,7 @@
 
 | Suite | Count | Needs | Run |
 |---|---|---|---|
-| Frontend (Vitest, Testing Library, axe) | 110 in 17 files | Node | `cd frontend && npm test` |
+| Frontend (Vitest, Testing Library, axe) | 112 in 17 files | Node | `cd frontend && npm test` |
 | Backend unit (`JwtServiceTest`, `TrackingCalculatorTest`) | 15 | Java, Maven | `cd backend && mvn test` |
 | Backend integration (`*IT`, real PostgreSQL via Testcontainers) | 34 | Java, Maven, Docker running | `cd backend && mvn test` |
 
@@ -32,6 +32,7 @@ Run in Chromium against the Docker stack at `http://localhost:8081` (backend and
 - Live search recovery: `/trains?from=MAS&to=CBE&date=2026-12-15` showed "No trains found for these choices." with "Show trains for Wed, 16 Dec"; choosing it changed the URL to `date=2026-12-16`, updated the date field and showed RN003. Clicking a home popular link for MS → MDU opened `date=2026-12-16` and showed RN001 and RN005.
 - Tracking: opened train RN007 (`6fa223dc-38fe-499a-bd61-9104fc1a0618`), switched to **Show map**, and saw the MapLibre canvas with route line, three station markers/labels and the train marker after the worker URL fix. Switched to **Show 3D view** and saw its WebGL canvas and controls. No CSP or worker console errors were reported; the only console error was the expected anonymous-session `401` from `/api/v1/auth/refresh`.
 - During these checks the missing `.mjs` JavaScript MIME type in nginx and MapLibre custom-marker positioning were found and fixed; the suite now covers the map worker setup and keyboard controls with a mocked MapLibre module.
+- 20 December 2026 — the Street map layer had been showing OpenStreetMap's "Access blocked" tiles because `tile.openstreetmap.org` rejects general app usage. Switched it to OpenFreeMap vector styles (`liberty` in light, `dark` in dark) and updated the CSP and attribution. In Chromium, the street map rendered roads, place labels, route line and station markers in both themes; Satellite (Esri) and Minimal still worked; no requests went to `tile.openstreetmap.org`, and no CSP, tile or console errors occurred. `RouteMap.test.tsx` now asserts the provider styles and attribution.
 
 ## What is not covered yet
 

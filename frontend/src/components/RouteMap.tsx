@@ -13,29 +13,19 @@ setWorkerUrl(`${maplibreWorkerUrl}?v=2`)
 type LngLat = [number, number]
 type BaseStyle = 'street' | 'satellite' | 'minimal'
 
-const OSM_TILES = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png']
+// OpenFreeMap's public instance is free to use in apps, needs no API key and allows
+// commercial use with attribution. OSM's own tile server blocks general app usage.
+const OPENFREEMAP_STYLES = {
+  light: 'https://tiles.openfreemap.org/styles/liberty',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
+} as const
 const ESRI_SATELLITE_TILES = [
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
 ]
 
-function buildStyle(base: BaseStyle, bg: string): StyleSpecification {
+function buildStyle(base: BaseStyle, bg: string, darkMap: boolean): StyleSpecification | string {
   if (base === 'street') {
-    return {
-      version: 8,
-      sources: {
-        osm: {
-          type: 'raster',
-          tiles: OSM_TILES,
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: '© OpenStreetMap contributors',
-        },
-      },
-      layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': bg } },
-        { id: 'osm-tiles', type: 'raster', source: 'osm', paint: { 'raster-opacity': 0.96 } },
-      ],
-    }
+    return darkMap ? OPENFREEMAP_STYLES.dark : OPENFREEMAP_STYLES.light
   }
   if (base === 'satellite') {
     return {
@@ -73,7 +63,7 @@ function boundsFor(tracking: Tracking): [LngLat, LngLat] {
 
 /**
  * Interactive 2D railway route map powered by MapLibre GL.
- * Supports real OpenStreetMap Street tiles, Esri World Imagery Satellite tiles (no API key needed),
+ * Supports OpenFreeMap vector street tiles, Esri World Imagery satellite tiles (no API key needed),
  * and a clean Minimal offline fallback. Every control is a real accessible button.
  */
 export default function RouteMap({ tracking }: { tracking: Tracking }) {
@@ -110,7 +100,7 @@ export default function RouteMap({ tracking }: { tracking: Tracking }) {
     try {
       m = new MapLibreMap({
         container,
-        style: buildStyle(baseStyle, palette.canvas),
+        style: buildStyle(baseStyle, palette.canvas, darkMap),
         center: trainAt,
         zoom: 6,
         attributionControl: false,
@@ -258,7 +248,11 @@ export default function RouteMap({ tracking }: { tracking: Tracking }) {
           </button>
         </div>
         <span className="text-xs text-muted">
-          {baseStyle === 'street' ? '© OpenStreetMap' : baseStyle === 'satellite' ? 'Imagery © Esri' : 'Offline vector view'}
+          {baseStyle === 'street'
+            ? '© OpenStreetMap · OpenMapTiles · OpenFreeMap'
+            : baseStyle === 'satellite'
+              ? 'Imagery © Esri'
+              : 'Offline vector view'}
         </span>
       </div>
 

@@ -6,6 +6,7 @@ import { trackingBody } from '../test/mockApi'
 const mocks = vi.hoisted(() => ({
   fail: false,
   handlers: {} as Record<string, () => void>,
+  mapOptions: undefined as Record<string, unknown> | undefined,
   setWorkerUrl: vi.fn(),
   map: {
     on: vi.fn((event: string, cb: () => void) => { mocks.handlers[event] = cb }),
@@ -29,8 +30,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('maplibre-gl', () => {
   mocks.marker.setLngLat.mockImplementation(() => mocks.marker)
   mocks.marker.addTo.mockImplementation(() => mocks.marker)
-  function FakeMap() {
+  function FakeMap(options: Record<string, unknown>) {
     if (mocks.fail) throw new Error('WebGL unavailable')
+    mocks.mapOptions = options
     return mocks.map
   }
   function FakeMarker() {
@@ -46,6 +48,7 @@ import RouteMap from './RouteMap'
 beforeEach(() => {
   mocks.fail = false
   mocks.handlers = {}
+  mocks.mapOptions = undefined
   for (const fn of Object.values(mocks.map)) fn.mockClear()
   mocks.map.getSource.mockReturnValue(false)
   mocks.marker.setLngLat.mockClear()
@@ -76,6 +79,19 @@ describe('RouteMap', () => {
     expect(mocks.map.zoomIn).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Show the whole route' }))
     expect(mocks.map.fitBounds.mock.calls.length).toBeGreaterThan(2)
+  })
+
+  it('loads OpenFreeMap street styles instead of the blocked OSM tile server', () => {
+    render(<RouteMap tracking={tracking()} />)
+    expect(mocks.mapOptions?.style).toBe('https://tiles.openfreemap.org/styles/liberty')
+    expect(mocks.mapOptions?.style).not.toContain('openstreetmap.org')
+    expect(screen.getByText('© OpenStreetMap · OpenMapTiles · OpenFreeMap')).toBeInTheDocument()
+  })
+
+  it('uses the dark OpenFreeMap style for the street map in dark mode', () => {
+    useAccessibility.setState({ theme: 'dark' })
+    render(<RouteMap tracking={tracking()} />)
+    expect(mocks.mapOptions?.style).toBe('https://tiles.openfreemap.org/styles/dark')
   })
 
   it('shows a plain message when the map cannot start', () => {
